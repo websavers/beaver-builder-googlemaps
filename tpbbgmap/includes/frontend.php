@@ -39,6 +39,10 @@ if ( stristr($settings->markers_type, 'automatic') ){
 						 */
 						if ( ! empty( $address ) && $coords_updated < 20 ){
 							$new_coords = TPgMapModule::getLatLong($address);
+							if ( $new_coords === false || empty( $new_coords['lat'] ) || empty( $new_coords['lng'] ) ) {
+								// Geocoding failed: never overwrite stored address/coords with empty values on a frontend render.
+								$markerdata['address'] = $address;
+							} else {
 							
 							$coords_updated++;
 							
@@ -54,7 +58,10 @@ if ( stristr($settings->markers_type, 'automatic') ){
 							if ( ! add_post_meta( $postid, $lng_field_name, $new_coords['lng'], true ) ) { 
    							update_post_meta( $postid, $lng_field_name, $new_coords['lng'] );
 							}
-							update_post_meta( $postid, $settings->address_cf, $new_coords['addr'] ); //update with formatted address
+							if ( ! empty( $new_coords['addr'] ) ) {
+								update_post_meta( $postid, $settings->address_cf, $new_coords['addr'] ); //update with formatted address
+							}
+							}
 							
 						}
 						
